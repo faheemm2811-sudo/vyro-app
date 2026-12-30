@@ -64,7 +64,9 @@ let products=[
 {id:8,name:'لبن زبادي 6 حبات',cat:'ألبان',emoji:'🥣',prices:{'متجر ألف':.900,'متجر باء':.850,'متجر جيم':.930}}
 ];
 let basket={},category='الكل';
-const STORAGE_KEY='vyro_demo_v1';\nconst OLD_STORAGE_KEY='mizan_demo_v2';\nlet language=localStorage.getItem('vyro_language')||'ar';
+const STORAGE_KEY='vyro_demo_v1';
+const OLD_STORAGE_KEY='mizan_demo_v2';
+let language=localStorage.getItem('vyro_language')||'ar';
 try{let saved=JSON.parse(localStorage.getItem(STORAGE_KEY));if(!saved)saved=JSON.parse(localStorage.getItem(OLD_STORAGE_KEY));if(saved&&Array.isArray(saved.products)){products=saved.products;}}catch(e){}
 function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({products,basket}));}catch(e){}}
 try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));if(saved&&saved.basket)basket=saved.basket;}catch(e){}
