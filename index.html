@@ -67,6 +67,21 @@ html[dir="ltr"] .admin-grid .panel{text-align:left}
  html[dir="ltr"] .section-head{align-items:flex-start}
  html[dir="ltr"] .section-head small{max-width:100%;text-align:left}
 }
+
+/* Balanced mobile hero and section heading in Arabic and English */
+@media(max-width:760px){
+ .hero{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:22px 18px}
+ .hero>div:first-child{width:100%;min-width:0}
+ .hero h2{font-size:21px;line-height:1.4;max-width:100%;overflow-wrap:normal}
+ .hero p{font-size:13px;line-height:1.55;max-width:100%}
+ .hero .btn{font-size:13px;padding:11px 15px}
+ .hero-art{width:138px;max-width:46%;flex:0 0 auto;align-self:flex-start;margin-top:2px}
+ .section-head{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+ .section-head h3{font-size:19px;line-height:1.35;white-space:nowrap;width:100%}
+ .section-head small{display:block;max-width:100%;text-align:start;line-height:1.45}
+ html[dir="ltr"] .hero-art{align-self:flex-end}
+ html[dir="ltr"] .section-head h3,html[dir="ltr"] .section-head small{text-align:left}
+}
 </style></head>
 <body><div class="app">
 <aside class="side">
