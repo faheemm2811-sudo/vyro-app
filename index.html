@@ -156,5 +156,5 @@ const languageObserver=new MutationObserver(records=>records.forEach(r=>{
  if(r.type==='childList')r.addedNodes.forEach(translateNode);
  else if(r.type==='characterData')translateNode(r.target);
 }));
-languageObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+languageObserver.observe(document.body,{subtree:true,childList:true});
 \napplyLanguage();\n</script></body></html>
