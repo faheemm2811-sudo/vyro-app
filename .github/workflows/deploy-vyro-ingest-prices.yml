@@ -32,4 +32,4 @@ jobs:
             echo "Missing GitHub Actions secrets: SUPABASE_ACCESS_TOKEN and/or SUPABASE_PROJECT_REF."
             exit 1
           fi
-          npx --yes supabase@latest functions deploy vyro-ingest-prices --project-ref "$SUPABASE_PROJECT_REF"
+          npx --yes supabase@latest functions deploy vyro-ingest-prices --project-ref "$SUPABASE_PROJECT_REF" --yes
