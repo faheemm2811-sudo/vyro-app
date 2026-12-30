@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>VYRO | تسوّق بذكاء</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+:root{--bg:#f4f6f8;--ink:#172333;--muted:#788493;--navy:#101827;--mint:#21c79a;--line:#e7ebef;--white:#fff;--orange:#ffb45b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0}.app{max-width:1440px;margin:auto;display:grid;grid-template-columns:250px 1fr;min-height:100vh}.side{background:var(--navy);color:#fff;padding:28px 18px;display:flex;flex-direction:column;gap:28px}.brand{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:700}.mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#21c79a,#7de6c8);color:#09251f;display:grid;place-items:center;font-weight:800;font-size:23px}.tag{font-size:11px;color:#8d9aaa;margin-top:-22px;margin-right:53px}.nav{display:grid;gap:8px}.nav button{color:#aab6c5;text-align:right;background:transparent;padding:13px 14px;border-radius:12px}.nav button.active,.nav button:hover{background:#1c2a3d;color:#fff}.nav button span{margin-left:10px}.side-note{margin-top:auto;border:1px solid #304055;padding:15px;border-radius:16px;color:#aeb9c6;font-size:12px;line-height:1.8}.main{padding:28px 34px;min-width:0}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:26px}.hello h1{margin:0;font-size:25px}.hello p{margin:4px 0 0;color:var(--muted);font-size:13px}.profile{display:flex;align-items:center;gap:10px}.avatar{width:40px;height:40px;border-radius:50%;background:#d9f5ec;color:#087a5c;display:grid;place-items:center;font-weight:700}.search{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 15px;max-width:460px;width:100%;height:48px}.search input{border:0;outline:0;flex:1;min-width:0;background:transparent}.hero{background:linear-gradient(115deg,#10243a,#173e4b 65%,#14765f);border-radius:22px;color:white;padding:28px 30px;display:flex;justify-content:space-between;align-items:center;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:240px;height:240px;border:1px solid #ffffff20;border-radius:50%;left:8%;top:-110px;box-shadow:0 0 0 30px #ffffff08,0 0 0 60px #ffffff05}.hero h2{font-size:25px;margin:0 0 8px}.hero p{color:#c5d8d8;margin:0 0 17px}.hero strong{color:#7de6c8}.btn{background:var(--mint);color:#082b22;padding:11px 18px;border-radius:11px;font-weight:700}.hero .btn{background:#7de6c8}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 25px}.stat,.panel,.product{background:white;border:1px solid var(--line);border-radius:17px}.stat{padding:17px 18px}.stat small{color:var(--muted)}.stat b{display:block;font-size:22px;margin-top:5px}.green{color:#0a9a70}.section-head{display:flex;justify-content:space-between;align-items:center;margin:22px 0 13px}.section-head h3{margin:0;font-size:18px}.section-head small{color:var(--muted)}.filters{display:flex;gap:8px;flex-wrap:wrap}.chip{background:#fff;border:1px solid var(--line);border-radius:20px;padding:7px 13px;color:#657180;font-size:12px}.chip.active{background:#e2f8f1;border-color:#b6ebda;color:#087a5c}.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.product{padding:14px;min-width:0}.prod-img{height:105px;border-radius:13px;background:linear-gradient(135deg,#f4f7f8,#e9f1ef);display:grid;place-items:center;font-size:48px;margin-bottom:11px}.product h4{margin:0 0 5px;font-size:14px}.product small{color:var(--muted)}.price-line{display:flex;align-items:baseline;gap:5px;margin:10px 0}.price-line b{font-size:19px}.price-line small{font-size:11px}.product-foot{display:flex;justify-content:space-between;align-items:center}.add{background:#e7f8f2;color:#087a5c;border-radius:9px;padding:7px 11px;font-weight:700}.store{font-size:11px;color:#788493}.panel{padding:18px}.basket-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:10px}.basket-row:last-child{border:0}.basket-row small{color:var(--muted)}.qty{display:flex;align-items:center;gap:9px}.qty button{background:#f0f3f5;border-radius:7px;width:25px;height:25px}.basket-summary{display:flex;justify-content:space-between;margin-top:13px;font-weight:700}.hidden{display:none!important}.admin-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:12px;color:var(--muted)}.field input,.field select{border:1px solid var(--line);border-radius:10px;padding:10px;background:white;min-width:0}.table{width:100%;border-collapse:collapse;font-size:12px}.table th,.table td{text-align:right;padding:11px 7px;border-bottom:1px solid var(--line)}.table th{color:var(--muted);font-weight:500}.toast{position:fixed;bottom:22px;left:22px;background:#102b29;color:white;padding:12px 17px;border-radius:12px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:none}.foot{color:#9aa4ae;text-align:center;font-size:11px;margin:28px 0 10px}
+@media(max-width:1050px){.products{grid-template-columns:repeat(3,1fr)}}@media(max-width:760px){.app{display:block}.side{position:sticky;top:0;z-index:5;padding:10px 13px;display:flex;flex-direction:row;align-items:center;justify-content:space-between}.brand{font-size:19px}.mark{width:35px;height:35px}.tag,.side-note{display:none}.nav{display:flex;gap:3px}.nav button{padding:9px;font-size:0}.nav button span{font-size:16px;margin:0}.main{padding:19px 14px}.top{align-items:flex-start}.hello h1{font-size:21px}.search{max-width:none;margin-bottom:14px}.hero{padding:22px 18px}.hero h2{font-size:20px}.hero p{font-size:12px;max-width:240px}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:17px}.stat small{font-size:10px}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-grid{grid-template-columns:1fr}.profile .name{display:none}}
+</style></head>
+<body><div class="app">
+<aside class="side">
+ <div><div class="brand"><div class="mark">م</div>VYRO</div><div class="tag">تسوّق بذكاء. وفّر أكثر.</div></div>
+ <nav class="nav">
+  <button class="active" data-page="home"><span>⌂</span>الرئيسية</button>
+  <button data-page="basket"><span>▣</span>سلتي</button>
+  <button data-page="admin"><span>⚙</span>الإدارة</button>
+ </nav>
+ <div class="side-note">قرار تسوّق أذكى يبدأ من مقارنة واضحة.<br>الأسعار المعروضة حالياً بيانات تجريبية قابلة للتعديل.</div>
+</aside>
+<main class="main">
+ <header class="top"><div class="hello"><h1 id="pageTitle">صباح الخير 👋</h1><p id="pageSub">خلّ مشترياتك أذكى اليوم</p></div><div class="profile"><div class="avatar">م</div><span class="name">حساب تجريبي</span></div></header>
+ <section id="homePage">
+  <div class="search">⌕ <input id="search" placeholder="ابحث عن منتج... مثل الحليب أو الأرز"></div>
+  <div class="hero"><div><h2>كل مشترياتك، <strong>بأفضل سعر</strong></h2><p>قارن المنتجات واجمع سلتك واعرف أين تدفع أقل.</p><button class="btn" onclick="go('basket')">ابدأ بناء سلتك ←</button></div><div style="font-size:70px;opacity:.9">◈</div></div>
+  <div class="stats"><div class="stat"><small>عدد المنتجات</small><b id="statProducts">0</b></div><div class="stat"><small>متاجر في المقارنة</small><b>3</b></div><div class="stat"><small>توفير سلتك المحتمل</small><b class="green" id="statSave">0.000 د.ب</b></div></div>
+  <div class="section-head"><h3>اكتشف المنتجات</h3><small>أسعار تجريبية — ليست أسعار متاجر مباشرة</small></div>
+  <div class="filters"><button class="chip active" data-cat="الكل">الكل</button><button class="chip" data-cat="ألبان">ألبان</button><button class="chip" data-cat="أساسيات">أساسيات</button><button class="chip" data-cat="مشروبات">مشروبات</button><button class="chip" data-cat="منظفات">منظفات</button></div>
+  <div class="products" id="products"></div>
+ </section>
+ <section id="basketPage" class="hidden">
+  <div class="section-head"><h3>سلة مشترياتك الذكية</h3><small>أضف المنتجات وعدّل الكميات</small></div>
+  <div class="panel"><div id="basketItems"></div><div class="basket-summary"><span>الإجمالي التقديري</span><span id="basketTotal">0.000 د.ب</span></div><div class="basket-summary green"><span>التوفير مقابل أعلى سعر</span><span id="basketSave">0.000 د.ب</span></div></div>
+  <div class="section-head"><h3>أفضل متجر لسلتك</h3></div><div class="panel" id="bestStore">أضف منتجات إلى السلة لبدء المقارنة.</div>
+ </section>
+ <section id="adminPage" class="hidden">
+  <div class="section-head"><h3>لوحة إدارة VYRO للمنتجات والأسعار</h3><small>إدارة بيانات النموذج التجريبي</small></div>
+  <div class="admin-grid"><div class="panel"><h3 style="margin-top:0">إضافة منتج</h3><div class="field"><label>اسم المنتج</label><input id="newName" placeholder="مثال: حليب كامل الدسم"></div><div class="field"><label>الفئة</label><select id="newCat"><option>ألبان</option><option>أساسيات</option><option>مشروبات</option><option>منظفات</option></select></div><div class="field"><label>رمز المنتج</label><input id="newEmoji" value="🛒"></div><div class="field"><label>السعر بالدينار البحريني</label><input id="newPrice" type="number" step=".001" min="0" placeholder="0.500"></div><div class="field"><label>سعر متجر ألف (د.ب)</label><input id="priceA" type="number" step=".001" min="0" placeholder="0.500"></div>
+  <div class="field"><label>سعر متجر باء (د.ب)</label><input id="priceB" type="number" step=".001" min="0" placeholder="0.520"></div>
+  <div class="field"><label>سعر متجر جيم (د.ب)</label><input id="priceC" type="number" step=".001" min="0" placeholder="0.490"></div>
+  <button class="btn" onclick="addProduct()">حفظ المنتج</button></div>
+  <div class="panel"><h3 style="margin-top:0">ملاحظات التشغيل</h3><p style="font-size:13px;line-height:1.9;color:#687583">هذه نسخة أولية تعمل محلياً داخل المتصفح. لإطلاق تجاري حقيقي يلزم ربط قاعدة بيانات وخادم، ومصادر أسعار مرخّصة أو متاحة قانونياً، وجدولة تحديث ومراجعة للأسعار.</p><p style="font-size:13px;line-height:1.9;color:#687583">لا يتم إرسال طلبات شراء أو دفع من هذا النموذج.</p></div></div>
+  <div class="section-head"><h3>استيراد وتصدير البيانات</h3></div>
+  <div class="panel" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:15px">
+   <button class="add" onclick="exportCSV()">تنزيل CSV</button>
+   <label class="add" style="display:inline-block">استيراد CSV <input type="file" accept=".csv,text/csv" style="display:none" onchange="importCSV(event)"></label>
+   <small style="color:#788493">صيغة الأعمدة: name,category,emoji,store,price</small>
+  </div>
+  <div class="section-head"><h3>المنتجات المسجلة</h3></div><div class="panel" style="overflow:auto"><table class="table"><thead><tr><th>المنتج</th><th>الفئة</th><th>السعر</th><th>المتجر</th><th></th></tr></thead><tbody id="adminRows"></tbody></table></div>
+ </section>
+ <div class="foot">VYRO © 2026 · نموذج أولي قابل للتطوير · الأسعار التجريبية لا تمثل عروضاً حقيقية</div>
+</main></div><div class="toast" id="toast"></div>
+<script>
+const stores=['متجر ألف','متجر باء','متجر جيم'];
+let products=[
+{id:1,name:'حليب كامل الدسم 1 لتر',cat:'ألبان',emoji:'🥛',prices:{'متجر ألف':.620,'متجر باء':.590,'متجر جيم':.650}},
+{id:2,name:'أرز بسمتي 5 كجم',cat:'أساسيات',emoji:'🍚',prices:{'متجر ألف':3.250,'متجر باء':3.490,'متجر جيم':3.100}},
+{id:3,name:'بيض 30 حبة',cat:'ألبان',emoji:'🥚',prices:{'متجر ألف':1.850,'متجر باء':1.790,'متجر جيم':1.950}},
+{id:4,name:'مياه شرب 24 حبة',cat:'مشروبات',emoji:'💧',prices:{'متجر ألف':1.100,'متجر باء':1.250,'متجر جيم':1.050}},
+{id:5,name:'زيت طبخ 1.5 لتر',cat:'أساسيات',emoji:'🫒',prices:{'متجر ألف':1.450,'متجر باء':1.390,'متجر جيم':1.520}},
+{id:6,name:'مسحوق غسيل',cat:'منظفات',emoji:'🧼',prices:{'متجر ألف':2.100,'متجر باء':2.250,'متجر جيم':1.990}},
+{id:7,name:'عصير برتقال 1 لتر',cat:'مشروبات',emoji:'🧃',prices:{'متجر ألف':.750,'متجر باء':.720,'متجر جيم':.790}},
+{id:8,name:'لبن زبادي 6 حبات',cat:'ألبان',emoji:'🥣',prices:{'متجر ألف':.900,'متجر باء':.850,'متجر جيم':.930}}
+];
+let basket={},category='الكل';
+const STORAGE_KEY='mizan_demo_v2';
+try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));if(saved&&Array.isArray(saved.products)){products=saved.products;}}catch(e){}
+function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({products,basket}));}catch(e){}}
+try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));if(saved&&saved.basket)basket=saved.basket;}catch(e){}
+const fmt=n=>n.toFixed(3)+' د.ب';
+function best(p){return stores.reduce((a,s)=>p.prices[s]<p.prices[a]?s:a,stores[0])}
+function renderProducts(){persist();let q=(document.getElementById('search')?.value||'').toLowerCase();let list=products.filter(p=>(category==='الكل'||p.cat===category)&&p.name.toLowerCase().includes(q));document.getElementById('products').innerHTML=list.map(p=>{let s=best(p);return `<article class="product"><div class="prod-img">${p.emoji}</div><h4>${p.name}</h4><small>${p.cat} · أقل سعر لدى ${s}</small><div class="price-line"><b>${fmt(p.prices[s]).replace(' د.ب','')}</b><small>د.ب</small></div><div class="product-foot"><span class="store">من ${s}</span><button class="add" onclick="addBasket(${p.id})">＋ أضف</button></div></article>`}).join('')||'<p>لا توجد منتجات مطابقة.</p>';document.getElementById('statProducts').textContent=products.length;renderBasket()}
+function addBasket(id){basket[id]=(basket[id]||0)+1;persist();renderBasket();toast('تمت إضافة المنتج إلى سلتك')}
+function changeQty(id,d){basket[id]=(basket[id]||0)+d;if(basket[id]<=0)delete basket[id];persist();renderBasket()}
+function renderBasket(){let ids=Object.keys(basket);let html=ids.map(id=>{let p=products.find(x=>x.id==id),s=best(p);return `<div class="basket-row"><div><b>${p.emoji} ${p.name}</b><br><small>${fmt(p.prices[s])} · ${s}</small></div><div class="qty"><button onclick="changeQty(${id},-1)">−</button><b>${basket[id]}</b><button onclick="changeQty(${id},1)">+</button></div></div>`}).join('');document.getElementById('basketItems').innerHTML=html||'<p style="color:#87919c">سلتك فارغة حالياً. أضف منتجات من صفحة الرئيسية.</p>';let total=0,save=0;ids.forEach(id=>{let p=products.find(x=>x.id==id),prices=stores.map(s=>p.prices[s]);total+=Math.min(...prices)*basket[id];save+=(Math.max(...prices)-Math.min(...prices))*basket[id]});document.getElementById('basketTotal').textContent=fmt(total);document.getElementById('basketSave').textContent=fmt(save);document.getElementById('statSave').textContent=fmt(save);
+let totals=stores.map(s=>({s,total:ids.reduce((a,id)=>a+products.find(p=>p.id==id).prices[s]*basket[id],0)})).sort((a,b)=>a.total-b.total);document.getElementById('bestStore').innerHTML=ids.length?`<b class="green">الأقل تكلفة: ${totals[0].s}</b><p style="margin-bottom:0">إجمالي السلة في هذا المتجر: <b>${fmt(totals[0].total)}</b></p><hr style="border:0;border-top:1px solid var(--line);margin:14px 0">${totals.map(x=>`<div class="basket-row"><span>${x.s}</span><b>${fmt(x.total)}</b></div>`).join('')}`:'أضف منتجات إلى السلة لبدء المقارنة.'}
+function go(page){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById(page+'Page').classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));let t={home:['صباح الخير 👋','خلّ مشترياتك أذكى اليوم'],basket:['سلة مشترياتك','اعرف أين تدفع أقل'],admin:['إدارة VYRO','تحكم في بيانات المنتجات']};document.getElementById('pageTitle').textContent=t[page][0];document.getElementById('pageSub').textContent=t[page][1];if(page==='admin')renderAdmin()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{category=b.dataset.cat;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));renderProducts()});document.getElementById('search').addEventListener('input',renderProducts);
+function addProduct(){
+ let name=document.getElementById('newName').value.trim();
+ let vals=['priceA','priceB','priceC'].map(id=>Number(document.getElementById(id).value));
+ if(!name||vals.some(v=>!Number.isFinite(v)||v<=0)){toast('أدخل الاسم وأسعاراً صحيحة للمتاجر الثلاثة');return}
+ let id=Math.max(0,...products.map(p=>p.id))+1;
+ let prices={};stores.forEach((s,i)=>prices[s]=vals[i]);
+ products.push({id,name,cat:document.getElementById('newCat').value,emoji:document.getElementById('newEmoji').value||'🛒',prices});
+ document.getElementById('newName').value='';['priceA','priceB','priceC'].forEach(x=>document.getElementById(x).value='');
+ persist();renderAdmin();renderProducts();toast('تمت إضافة المنتج بأسعار المتاجر الثلاثة')
+}
+function exportCSV(){
+ const rows=['name,category,emoji,store,price'];
+ products.forEach(p=>stores.forEach(s=>rows.push([p.name,p.cat,p.emoji,s,p.prices[s]].map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(','))));
+ const blob=new Blob(['\\ufeff'+rows.join('\\n')],{type:'text/csv;charset=utf-8;'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mizan-products.csv';a.click();URL.revokeObjectURL(a.href)
+}
+function importCSV(ev){
+ const file=ev.target.files?.[0];if(!file)return;const reader=new FileReader();
+ reader.onload=()=>{try{
+  const lines=String(reader.result).replace(/^\\ufeff/,'').trim().split(/\\r?\\n/).slice(1);
+  const parsed={};lines.forEach(line=>{const cells=(line.match(/("([^"]|"")*"|[^,]*)(,|$)/g)||[]).map(x=>x.replace(/,$/,'').replace(/^"|"$/g,'').replaceAll('""','"'));if(cells.length<5)return;let [name,cat,emoji,store,price]=cells;price=Number(price);if(!name||!stores.includes(store)||!Number.isFinite(price)||price<=0)return;let key=name+'|'+cat;if(!parsed[key])parsed[key]={id:Math.max(0,...products.map(x=>x.id))+Object.keys(parsed).length+1,name,cat,emoji:emoji||'🛒',prices:{}};parsed[key].prices[store]=price});
+  const incoming=Object.values(parsed).filter(x=>stores.every(s=>x.prices[s]>0));
+  if(!incoming.length){toast('لم أجد صفوفاً مكتملة بأسعار المتاجر الثلاثة');return}
+  products=incoming;persist();renderProducts();renderAdmin();toast('تم استيراد '+incoming.length+' منتج')
+ }catch(e){toast('تعذر قراءة الملف. تحقق من صيغة CSV')}};
+ reader.readAsText(file,'utf-8');ev.target.value=''
+}
+function renderAdmin(){document.getElementById('adminRows').innerHTML=products.map(p=>`<tr><td>${p.emoji} ${p.name}</td><td>${p.cat}</td><td>${fmt(p.prices[best(p)])}</td><td>${best(p)}</td><td><button class="add" onclick="removeProduct(${p.id})">حذف</button></td></tr>`).join('')}
+function removeProduct(id){products=products.filter(p=>p.id!==id);delete basket[id];persist();renderAdmin();renderProducts();toast('تم حذف المنتج')}
+function toast(msg){let el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900)}
+renderProducts();
+</script></body></html>
