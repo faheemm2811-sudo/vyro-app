@@ -2,6 +2,22 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+function errorMessage(error: unknown): string {
+  if (error && typeof error === "object") {
+    const details = error as {
+      message?: unknown;
+      code?: unknown;
+      details?: unknown;
+      hint?: unknown;
+    };
+    const parts = [details.message, details.code, details.details, details.hint]
+      .filter((value): value is string => typeof value === "string" && value.trim().length > 0);
+    if (parts.length > 0) return parts.join(" | ");
+  }
+  if (typeof error === "string") return error;
+  return JSON.stringify(error) ?? String(error);
+}
+
 function json(body: unknown, status = 200) {
   return Response.json(body, {
     status,
@@ -131,7 +147,7 @@ Deno.serve(async (req) => {
       if (writeResult.error) throw writeResult.error;
       saved++;
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Database operation failed.";
+      const message = errorMessage(error);
       errors.push({ index, stage: "prices", error: message });
       continue;
     }
@@ -150,7 +166,7 @@ Deno.serve(async (req) => {
       if (historyError) throw historyError;
       historySaved++;
     } catch (error) {
-      const message = error instanceof Error ? error.message : "History insert failed.";
+      const message = errorMessage(error);
       errors.push({ index, stage: "price_history", error: message });
     }
   }
