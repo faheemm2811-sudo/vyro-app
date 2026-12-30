@@ -107,7 +107,7 @@ function importCSV(ev){
 function renderAdmin(){document.getElementById('adminRows').innerHTML=products.map(p=>`<tr><td>${p.emoji} ${p.name}</td><td>${p.cat}</td><td>${fmt(p.prices[best(p)])}</td><td>${best(p)}</td><td><button class="add" onclick="removeProduct(${p.id})">حذف</button></td></tr>`).join('')}
 function removeProduct(id){products=products.filter(p=>p.id!==id);delete basket[id];persist();renderAdmin();renderProducts();toast('تم حذف المنتج')}
 function toast(msg){let el=document.getElementById('toast');el.textContent=language==='en'?translated(msg):msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900)}
-renderProducts();\n
+renderProducts();
 const translations={
 'VYRO | تسوّق بذكاء':'VYRO | Shop Smarter','تسوّق بذكاء. وفّر أكثر.':'SHOP SMARTER. SAVE MORE.',
 'الرئيسية':'Home','سلتي':'My Basket','الإدارة':'Admin','صباح الخير 👋':'Good morning 👋','خلّ مشترياتك أذكى اليوم':'Make your shopping smarter today','حساب تجريبي':'Demo account',
