@@ -20,7 +20,7 @@
  <div class="side-note">قرار تسوّق أذكى يبدأ من مقارنة واضحة.<br>الأسعار المعروضة حالياً بيانات تجريبية قابلة للتعديل.</div>
 </aside>
 <main class="main">
- <header class="top"><div class="hello"><h1 id="pageTitle"></h1><p id="pageSub">خلّ مشترياتك أذكى اليوم</p></div><div class="profile"><a class="lang-toggle" id="langToggle" href="?lang=en" aria-label="Switch language">English</a><div class="avatar"><svg class="vyro-symbol" viewBox="0 0 48 48" role="img" aria-label="VYRO"><path d="M8 12h5l4 21h19l5-15H16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="39" r="2.5" fill="currentColor"/><circle cx="34" cy="39" r="2.5" fill="currentColor"/><path d="M27 9c4-5 10-4 12-3-1 6-5 10-12 9-1-2-1-4 0-6Z" fill="#21c79a"/><path d="M27 14l7-6" stroke="#0b2930" stroke-width="1.5" stroke-linecap="round"/></svg></div><span class="name">حساب تجريبي</span></div></header>
+ <header class="top"><div class="hello"><h1 id="pageTitle"></h1><p id="pageSub">خلّ مشترياتك أذكى اليوم</p></div><div class="profile"><button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language">English</button><div class="avatar"><svg class="vyro-symbol" viewBox="0 0 48 48" role="img" aria-label="VYRO"><path d="M8 12h5l4 21h19l5-15H16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="39" r="2.5" fill="currentColor"/><circle cx="34" cy="39" r="2.5" fill="currentColor"/><path d="M27 9c4-5 10-4 12-3-1 6-5 10-12 9-1-2-1-4 0-6Z" fill="#21c79a"/><path d="M27 14l7-6" stroke="#0b2930" stroke-width="1.5" stroke-linecap="round"/></svg></div><span class="name">حساب تجريبي</span></div></header>
  <section id="homePage">
   <div class="search">⌕ <input id="search" placeholder="ابحث عن منتج... مثل الحليب أو الأرز"></div>
   <div class="hero"><div><h2>كل مشترياتك، <strong>بأفضل سعر</strong></h2><p>قارن المنتجات واجمع سلتك واعرف أين تدفع أقل.</p><button class="btn" onclick="go('basket')">ابدأ بناء سلتك ←</button></div><div class="hero-art"><img src="./vyro-hero.webp" alt="VYRO grocery shopping cart filled with fresh groceries"></div></div>
@@ -66,7 +66,7 @@ let products=[
 let basket={},category='الكل';
 const STORAGE_KEY='vyro_demo_v1';
 const OLD_STORAGE_KEY='mizan_demo_v2';
-let language=new URLSearchParams(window.location.search).get('lang')||localStorage.getItem('vyro_language')||'ar';
+let language=localStorage.getItem('vyro_language')||'ar';
 try{let saved=JSON.parse(localStorage.getItem(STORAGE_KEY));if(!saved)saved=JSON.parse(localStorage.getItem(OLD_STORAGE_KEY));if(saved&&Array.isArray(saved.products)){products=saved.products;}}catch(e){}
 function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({products,basket}));}catch(e){}}
 try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));if(saved&&saved.basket)basket=saved.basket;}catch(e){}
@@ -150,10 +150,11 @@ function applyLanguage(){
  document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';
  document.title=language==='en'?'VYRO | Shop Smarter':'VYRO | تسوّق بذكاء';
  translateNode(document.body);
- const b=document.getElementById('langToggle');if(b){b.textContent=language==='ar'?'English':'العربية';b.href=window.location.pathname+'?lang='+(language==='ar'?'en':'ar');}
+ const b=document.getElementById('langToggle');if(b)b.textContent=language==='ar'?'English':'العربية';
  localStorage.setItem('vyro_language',language);
 }
-window.toggleVYROLanguage=function(){language=language==='ar'?'en':'ar';applyLanguage();renderProducts();if(!document.getElementById('basketPage').classList.contains('hidden'))renderBasket();if(!document.getElementById('adminPage').classList.contains('hidden'))renderAdmin();};
+function toggleLanguage(){language=language==='ar'?'en':'ar';applyLanguage();renderProducts();if(!document.getElementById('basketPage').classList.contains('hidden'))renderBasket();if(!document.getElementById('adminPage').classList.contains('hidden'))renderAdmin();}
+document.getElementById('langToggle').addEventListener('click',toggleLanguage);
 const languageObserver=new MutationObserver(records=>records.forEach(r=>{
  if(r.type==='childList')r.addedNodes.forEach(translateNode);
  else if(r.type==='characterData')translateNode(r.target);
