@@ -1,0 +1,27 @@
+name: VYRO daily price import
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vyro-daily-price-import
+  cancel-in-progress: false
+
+jobs:
+  import-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Import authorized retailer feed into Supabase
+        env:
+          VYRO_FEED_URL: ${{ secrets.VYRO_FEED_URL }}
+          VYRO_INGEST_URL: ${{ secrets.VYRO_INGEST_URL }}
+          VYRO_INGEST_SECRET: ${{ secrets.VYRO_INGEST_SECRET }}
+        run: node scripts/vyro-import-price-feed.mjs
