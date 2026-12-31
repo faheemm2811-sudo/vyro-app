@@ -146,6 +146,7 @@ for (let i = 0; i < candidates.length; i++) {
     } catch (e) {
       check.verification = 'detail_fetch_failed';
       check.verification_error = e.message;
+      console.error('[detail fetch failed] ' + productUrl + ' :: ' + String(e.message).slice(0, 240));
     }
   }
   verified.push(check);
