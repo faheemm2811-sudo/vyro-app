@@ -49,7 +49,7 @@ function extract(html, markdown, pageUrl) {
   }
   if (!rows.length) {
     const text = String(markdown || '');
-    const price = text.match(/(?:BHD|BD|USD|EUR|GBP|SAR|AED|ر\.ب|د\.ب)\s?\d+(?:[.,]\d{1,3})?|\d+(?:[.,]\d{1,3})?\s?(?:BHD|BD|USD|EUR|GBP|SAR|AED)/i);
+    const price = text.match(/(?:BHD|BD|USD|EUR|GBP|SAR|AED|ر\.ب|د\.ب)\s?\d{1,6}[.,]\d{2,3}|\d{1,6}[.,]\d{2,3}\s?(?:BHD|BD|USD|EUR|GBP|SAR|AED)/i);
     const title = text.split('\n').map(x => x.trim()).find(x => /^#{1,3}\s+/.test(x));
     if (title || price) rows.push({ name: title ? title.replace(/^#{1,3}\s+/, '') : '', brand: '', sku: '', gtin: '', size: '', price: price?.[0] || '', currency: '', availability: '', url: pageUrl, source_page: pageUrl, extraction: 'text-fallback-needs-review' });
   }
