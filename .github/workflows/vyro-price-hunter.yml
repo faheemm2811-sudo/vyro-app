@@ -23,10 +23,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Install browser runtime
+      - name: Install browser runtime when an approved source needs it
         run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          if node -e "const c=require('./config/price-hunter.sources.json'); process.exit(c.sources?.some(s => s.enabled && s.approvedForCommercialUse === true && s.browser?.enabled === true) ? 0 : 1)"; then
+            npm install --no-save playwright
+            npx playwright install --with-deps chromium
+          else
+            echo "No enabled approved source requires browser rendering; skipping Chromium."
+          fi
       - name: Install browser runtime
         run: |
           npm install --no-save playwright
