@@ -79,6 +79,27 @@ async function politeWait(host, configuredDelay) {
 async function fetchPage(url, source) {
   const host = hostOf(url);
   await politeWait(host, source.minDelayMs);
+  if (source.browser?.enabled === true) {
+    const { chromium } = await import("playwright");
+    const browser = await chromium.launch({ headless: true });
+    try {
+      const page = await browser.newPage({ userAgent: USER_AGENT });
+      const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30_000 });
+      const status = response?.status() ?? 0;
+      if ([401, 403, 429].includes(status)) {
+        const error = new Error("Source denied or rate-limited browser request: HTTP " + status);
+        error.stopSource = true;
+        throw error;
+      }
+      if (!response || !response.ok()) throw new Error("Browser navigation failed: HTTP " + status);
+      await page.waitForTimeout(Math.min(Math.max(Number(source.browser.waitAfterLoadMs) || 1500, 500), 5000));
+      const finalUrl = page.url();
+      if (!allowedHost(finalUrl, source.allowedHosts)) throw new Error("Browser redirected outside allowedHosts");
+      return { html: await page.content(), finalUrl };
+    } finally {
+      await browser.close();
+    }
+  }
   const response = await fetch(url, {
     redirect: "follow",
     headers: { "User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.5" },
