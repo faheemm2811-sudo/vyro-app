@@ -48,20 +48,35 @@ function extract(html, markdown, pageUrl) {
     } catch {}
   }
   if (!rows.length) {
-    const text = String(markdown || '');
-    const price = text.match(/(?:BHD|BD|USD|EUR|GBP|SAR|AED|ر\.ب|د\.ب)\s?\d{1,6}[.,]\d{2,3}|\d{1,6}[.,]\d{2,3}\s?(?:BHD|BD|USD|EUR|GBP|SAR|AED)/i);
-    const title = text.split('\n').map(x => x.trim()).find(x => /^#{1,3}\s+/.test(x));
-    if (price) rows.push({ name: title ? title.replace(/^#{1,3}\\s+/, '') : '', brand: '', sku: '', gtin: '', size: '', price: price[0], currency: 'BHD/BD text match; verify manually', availability: '', url: pageUrl, source_page: pageUrl, extraction: 'text-fallback-needs-review' });
+    const lines = String(markdown || '').split('\n').map(x => x.replace(/^\s*[-*•]\s*/, '').trim()).filter(Boolean);
+    const priceRe = /(?:^|\s)(\d{1,6}[.,]\d{2,3})\s*(BHD|BD)\b|\b(BHD|BD)\s*(\d{1,6}[.,]\d{2,3})/i;
+    for (let i = 0; i < lines.length; i++) {
+      const match = lines[i].match(priceRe);
+      if (!match) continue;
+      let name = '';
+      for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
+        const candidate = lines[j].replace(/^#{1,6}\s*/, '').trim();
+        if (candidate && !/^(?:0|offers?|filter|sort by|all products?)$/i.test(candidate) && !priceRe.test(candidate)) {
+          name = candidate;
+          break;
+        }
+      }
+      if (!name || name.length < 3) continue;
+      const amount = match[1] || match[4];
+      const key = name + '|' + amount;
+      if (rows.some(r => r.name + '|' + r.price === key)) continue;
+      rows.push({ name, brand: '', sku: '', gtin: '', size: '', price: amount, currency: 'BHD', availability: '', url: pageUrl, source_page: pageUrl, extraction: 'category-listing-text-needs-url-verification' });
+    }
   }
   return rows;
 }
 
 console.log(`Mapping ${start.origin} (limit ${maxPages})...`);
 const mapped = await api('map', { url: start.href, limit: maxPages, includeSubdomains: false });
-const links = (mapped.links || []).map(x => typeof x === 'string' ? x : x.url).filter(x => {
+const discovered = (mapped.links || []).map(x => typeof x === 'string' ? x : x.url).filter(x => {
   try { const u = new URL(x, start); return u.origin === start.origin && ['http:', 'https:'].includes(u.protocol); } catch { return false; }
-}).slice(0, maxPages);
-if (!links.length) links.push(start.href);
+});
+const links = [...new Set([start.href, ...discovered])].slice(0, maxPages);
 const all = [];
 for (let i = 0; i < links.length; i++) {
   try {
