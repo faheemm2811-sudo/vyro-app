@@ -1,0 +1,38 @@
+name: VYRO Price Hunter
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vyro-price-hunter
+  cancel-in-progress: false
+
+jobs:
+  hunt-prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run VYRO Price Hunter
+        env:
+          VYRO_INGEST_URL: ${{ secrets.VYRO_INGEST_URL }}
+          VYRO_INGEST_SECRET: ${{ secrets.VYRO_INGEST_SECRET }}
+        run: node scripts/vyro-price-hunter.mjs
+      - name: Upload collection report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vyro-price-hunter-report
+          path: price-hunter-output/
+          if-no-files-found: warn
+          retention-days: 14
