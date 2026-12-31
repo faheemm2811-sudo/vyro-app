@@ -127,6 +127,20 @@ function flattenJsonLd(value, out = []) {
   return out;
 }
 function cleanText(value) { return String(value ?? "").replace(/\s+/g, " ").trim(); }
+function normalizedName(value) {
+  return cleanText(value).toLowerCase().normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+function mappedProductId(node, source) {
+  const map = source.productMap || {};
+  const gtin = cleanText(node.gtin13 || node.gtin12 || node.gtin8 || node.gtin14 || node.gtin || "");
+  const sku = cleanText(node.sku || node.mpn || "");
+  const name = cleanText(node.name || "");
+  if (gtin && map["gtin:" + gtin]) return map["gtin:" + gtin];
+  if (sku && map["sku:" + sku]) return map["sku:" + sku];
+  if (name && map["name:" + normalizedName(name)]) return map["name:" + normalizedName(name)];
+  return null;
+}
 function extractProducts(html, pageUrl, source) {
   const products = [];
   const scripts = html.match(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi) || [];
@@ -143,18 +157,27 @@ function extractProducts(html, pageUrl, source) {
           const currency = cleanText(offer.priceCurrency || source.currency || "");
           if (!Number.isFinite(price) || price <= 0 || currency !== "BHD") continue;
           const availability = cleanText(offer.availability || "");
-          const outOfStock = /OutOfStock|SoldOut|Discontinued/i.test(availability);
+          const isAvailable = /InStock|LimitedAvailability/i.test(availability) &&
+            !/OutOfStock|SoldOut|Discontinued/i.test(availability);
           const productUrl = node.url ? new URL(node.url, pageUrl).href : pageUrl;
+          if (new URL(productUrl).protocol !== "https:" || !allowedHost(productUrl, source.allowedHosts)) continue;
+          const brand = typeof node.brand === "string" ? node.brand : cleanText(node.brand?.name || "");
+          const gtin = cleanText(node.gtin13 || node.gtin12 || node.gtin8 || node.gtin14 || node.gtin || "");
+          const sku = cleanText(node.sku || node.mpn || "");
+          const size = cleanText(node.size || node.weight || "");
           products.push({
             store_id: source.storeId,
-            product_id: source.productMap?.[cleanText(node.sku)] || source.productMap?.[cleanText(node.name)] || null,
+            product_id: mappedProductId(node, source),
             name: cleanText(node.name),
-            sku: cleanText(node.sku),
+            brand,
+            sku,
+            gtin,
+            size,
             price_bhd: price,
-            original_price_bhd: Number(offer.highPrice || offer.listPrice || 0) || null,
+            original_price_bhd: null,
             currency,
             availability: availability || "unknown",
-            is_available: !outOfStock,
+            is_available: isAvailable,
             product_url: productUrl,
             source_name: source.id,
             observed_at: now(),
@@ -278,7 +301,7 @@ report.total_products_found = report.products.length;
 report.sources_summary = report.sources.map(({ id, status, pages_checked, products_found, reason, errors }) => ({ id, status, pages_checked, products_found, reason, errors }));
 report.ingestion = await ingest(report.products);
 await writeFile(REPORT_DIR + "/report.json", JSON.stringify(report, null, 2));
-const columns = ["store_id","product_id","name","sku","price_bhd","original_price_bhd","currency","availability","is_available","product_url","source_name","observed_at","page_url"];
+const columns = ["store_id","product_id","name","brand","sku","gtin","size","price_bhd","original_price_bhd","currency","availability","is_available","product_url","source_name","observed_at","page_url"];
 const csvCell = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
 const csv = [columns.join(","), ...report.products.map(row => columns.map(key => csvCell(row[key])).join(","))].join("\n");
 await writeFile(REPORT_DIR + "/prices.csv", csv);
