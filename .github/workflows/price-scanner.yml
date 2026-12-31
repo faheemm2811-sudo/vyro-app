@@ -1,0 +1,58 @@
+name: Price Scanner
+
+on:
+  workflow_dispatch:
+    inputs:
+      website_url:
+        description: "Public website URL to scan (https://...)"
+        required: true
+        type: string
+      max_pages:
+        description: "Maximum pages to scan (1-50)"
+        required: true
+        default: "20"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Validate inputs
+        env:
+          WEBSITE_URL: ${{ inputs.website_url }}
+          MAX_PAGES: ${{ inputs.max_pages }}
+        run: |
+          node --input-type=module -e '
+          const u = new URL(process.env.WEBSITE_URL);
+          if (!["http:", "https:"].includes(u.protocol)) throw new Error("Only http(s) URLs are allowed");
+          const n = Number(process.env.MAX_PAGES);
+          if (!Number.isInteger(n) || n < 1 || n > 50) throw new Error("max_pages must be between 1 and 50");
+          '
+      - name: Run scanner
+        working-directory: tools/price-scanner
+        env:
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+          WEBSITE_URL: ${{ inputs.website_url }}
+          MAX_PAGES: ${{ inputs.max_pages }}
+        run: |
+          if [ -z "$FIRECRAWL_API_KEY" ]; then
+            echo "Missing repository secret FIRECRAWL_API_KEY."
+            exit 1
+          fi
+          node scanner.mjs "$WEBSITE_URL" "$MAX_PAGES"
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: price-scanner-results
+          path: tools/price-scanner/output/
+          if-no-files-found: warn
+          retention-days: 7
