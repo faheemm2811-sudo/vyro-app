@@ -12,7 +12,11 @@ A conservative, source-by-source product-price collection engine.
 - Stops a source on HTTP 401, 403, or 429; no proxy rotation or access-control bypass.
 - Discovers product URLs from configured sitemap XML and explicit seed URLs.
 - Extracts Schema.org Product/Offer JSON-LD for BHD prices.
-- Keeps source URL, page URL, SKU, availability and observation timestamp.
+- Optional Playwright mode for JavaScript-rendered public pages (enabled per source with browser.enabled: true); the workflow installs Chromium.
+- Captures brand, GTIN/barcode, SKU/MPN and pack-size hints.
+- Matches only explicit GTIN, SKU or normalized-name mappings; no speculative fuzzy auto-matching.
+- Ingests only products explicitly marked InStock/LimitedAvailability; unknown stock is held out.
+- Keeps source URL, page URL, SKU, GTIN, brand, size, availability and observation timestamp.
 - Writes JSON and CSV reports.
 - Sends only rows with configured VYRO store/product UUID mappings to the existing Supabase Edge Function, in batches of 100.
 
@@ -37,8 +41,9 @@ Edit `config/price-hunter.sources.json`:
       "maxPages": 100,
       "minDelayMs": 15000,
       "productMap": {
-        "STORE-SKU-001": "REPLACE_WITH_VYRO_PRODUCT_UUID",
-        "Exact product name": "REPLACE_WITH_VYRO_PRODUCT_UUID"
+        "gtin:6281000000000": "REPLACE_WITH_VYRO_PRODUCT_UUID",
+        "sku:STORE-SKU-001": "REPLACE_WITH_VYRO_PRODUCT_UUID",
+        "name:exact normalized product name": "REPLACE_WITH_VYRO_PRODUCT_UUID"
       }
     }
   ]
@@ -74,3 +79,18 @@ The repository starts with an empty source registry. No retailer has been activa
 ## Limitations of this first version
 
 This version extracts JSON-LD Product/Offer data from public HTML and sitemap-discovered pages. It does not yet run a browser engine for JavaScript-only catalog pages. Browser automation should be added as a separate adapter only for sources whose terms and access rules permit it.
+
+
+## Product matching rules
+
+The productMap keys are checked in this order:
+
+1. gtin:<barcode> — strongest identity.
+2. sku:<retailer SKU or MPN> — source-specific identity.
+3. name:<normalized exact name> — exact normalized name only.
+
+The matcher deliberately does not guess a product based on a similar name. Different pack sizes and variants must have separate VYRO product IDs. If stock is absent or unclear, the product is reported but not sent to the live price table.
+
+## Third-party data providers
+
+A provider API is not automatically licensed for redistribution just because it supplies the data. For example, ReefAPI's current Terms of Service prohibit building a competing bulk-redistribution product from its service data. VYRO must not use that feed for customer-facing price comparison unless ReefAPI grants a written exception/license. See https://reefapi.com/terms.
