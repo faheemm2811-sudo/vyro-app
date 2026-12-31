@@ -139,6 +139,7 @@ for (let i = 0; i < candidates.length; i++) {
 }
 const vcols = ['name','price','currency','product_url','detail_price','detail_currency','verification','availability','detail_name','source_page','extraction'];
 const vcsv = [vcols.join(','), ...verified.map(r => vcols.map(k => '"' + String(r[k] ?? '').replace(/"/g, '""') + '"').join(','))].join('\n');
+await fs.mkdir('output', { recursive: true });
 await fs.writeFile('output/products-verification.csv', vcsv, 'utf8');
 
 const cols = ['name','brand','sku','gtin','size','price','currency','availability','url','source_page','extraction'];
