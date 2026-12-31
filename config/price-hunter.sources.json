@@ -1,3 +1,23 @@
 {
-  "sources": []
+  "sources": [
+    {
+      "id": "alosra_online_bh",
+      "enabled": false,
+      "approvedForCommercialUse": false,
+      "baseUrl": "https://www.alosraonline.com/",
+      "allowedHosts": ["www.alosraonline.com"],
+      "storeId": "REPLACE_WITH_ALOSRA_STORE_UUID",
+      "currency": "BHD",
+      "sitemapUrls": [],
+      "seedUrls": ["https://www.alosraonline.com/"],
+      "productUrlPatterns": ["/"],
+      "maxPages": 100,
+      "minDelayMs": 15000,
+      "browser": {
+        "enabled": true,
+        "waitAfterLoadMs": 1500
+      },
+      "productMap": {}
+    }
+  ]
 }
