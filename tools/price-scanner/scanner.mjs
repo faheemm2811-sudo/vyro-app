@@ -92,6 +92,55 @@ for (const r of all) {
   if (!unique.has(key)) unique.set(key, r);
 }
 const rows = [...unique.values()];
+// Verify a sample of listing prices against their individual product pages.
+const verified = [];
+const candidates = rows.slice(0, 20);
+for (let i = 0; i < candidates.length; i++) {
+  const row = candidates[i];
+  const link = String(row.name || '').match(/\]\((https?:\/\/[^)]+)\)/i);
+  const productUrl = link?.[1] || row.url;
+  let check = { ...row, name: String(row.name || '').replace(/^\[([^\]]+)\]\(https?:\/\/[^)]+\)$/, '$1'), product_url: productUrl, verification: 'not_verified', detail_price: '', detail_currency: '' };
+  if (productUrl && productUrl !== row.source_page) {
+    try {
+      const detail = await api('scrape', { url: productUrl, formats: ['html'], onlyMainContent: false });
+      const html = detail.data?.html || detail.html || '';
+      const blocks = [...String(html).matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+      let found = null;
+      for (const block of blocks) {
+        try {
+          for (const p of flatten(JSON.parse(block[1].trim()))) {
+            const offer = first(p.offers) || {};
+            const price = clean(offer.price ?? offer.lowPrice);
+            const currency = clean(offer.priceCurrency).toUpperCase();
+            if (price && currency === 'BHD') {
+              found = { name: clean(p.name), price, currency, availability: clean(offer.availability) };
+              break;
+            }
+          }
+        } catch {}
+        if (found) break;
+      }
+      if (found) {
+        check.detail_price = found.price;
+        check.detail_currency = found.currency;
+        check.verification = Number(String(found.price).replace(',', '.')) === Number(String(row.price).replace(',', '.')) ? 'verified_match' : 'price_mismatch';
+        check.detail_name = found.name;
+        check.availability = found.availability;
+      } else {
+        check.verification = 'no_structured_BHD_offer';
+      }
+    } catch (e) {
+      check.verification = 'detail_fetch_failed';
+      check.verification_error = e.message;
+    }
+  }
+  verified.push(check);
+  console.log('[verify ' + (i + 1) + '/' + candidates.length + '] ' + check.verification);
+}
+const vcols = ['name','price','currency','product_url','detail_price','detail_currency','verification','availability','detail_name','source_page','extraction'];
+const vcsv = [vcols.join(','), ...verified.map(r => vcols.map(k => '"' + String(r[k] ?? '').replace(/"/g, '""') + '"').join(','))].join('\n');
+await fs.writeFile('output/products-verification.csv', vcsv, 'utf8');
+
 const cols = ['name','brand','sku','gtin','size','price','currency','availability','url','source_page','extraction'];
 const csv = [cols.join(','), ...rows.map(r => cols.map(c => '"' + String(r[c] ?? '').replace(/"/g, '""') + '"').join(','))].join('\n');
 await fs.mkdir('output', { recursive: true });
