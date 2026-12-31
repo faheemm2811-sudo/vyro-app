@@ -53,19 +53,20 @@ function extract(html, markdown, pageUrl) {
     for (let i = 0; i < lines.length; i++) {
       const match = lines[i].match(priceRe);
       if (!match) continue;
-      let name = '';
-      for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
+      let name = '', productUrl = pageUrl;
+      for (let j = Math.max(0, i - 3); j <= Math.min(lines.length - 1, i + 1); j++) {
+        const link = lines[j].match(/\[([^\]]{3,160})\]\((https?:\/\/[^)\s]+)\)/i);
+        if (link) { name = link[1].trim(); productUrl = link[2]; break; }
+      }
+      if (!name) for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
         const candidate = lines[j].replace(/^#{1,6}\s*/, '').trim();
-        if (candidate && !/^(?:0|offers?|filter|sort by|all products?)$/i.test(candidate) && !priceRe.test(candidate)) {
-          name = candidate;
-          break;
-        }
+        if (candidate && !/^(?:0|offers?|filter|sort by|all products?)$/i.test(candidate) && !priceRe.test(candidate)) { name = candidate; break; }
       }
       if (!name || name.length < 3) continue;
       const amount = match[1] || match[4];
       const key = name + '|' + amount;
       if (rows.some(r => r.name + '|' + r.price === key)) continue;
-      rows.push({ name, brand: '', sku: '', gtin: '', size: '', price: amount, currency: 'BHD', availability: '', url: pageUrl, source_page: pageUrl, extraction: 'category-listing-text-needs-url-verification' });
+      rows.push({ name, brand: '', sku: '', gtin: '', size: '', price: amount, currency: 'BHD', availability: '', url: productUrl, source_page: pageUrl, extraction: 'bhd-listing-text' });
     }
   }
   return rows;
@@ -120,6 +121,19 @@ for (let i = 0; i < candidates.length; i++) {
         } catch {}
         if (found) break;
       }
+      if (!found) {
+        const text = String(html).replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+        const pricePatterns = [
+          /(?:itemprop=["']price["'][^>]*content=["'])([\d.,]+)["']/i,
+          /(?:content=["'])([\d.,]+)["'][^>]*itemprop=["']price["']/i,
+          /(?:data-price|data-product-price|data-final-price)=["']([\d.,]+)["']/i,
+          /(?:product:price:amount|og:price:amount)["']?\s+content=["']([\d.,]+)["']/i
+        ];
+        let amount = '';
+        for (const re of pricePatterns) { const m = String(html).match(re); if (m) { amount = m[1]; break; } }
+        const currencyMatch = String(html).match(/(?:priceCurrency|itemprop=["']priceCurrency["'][^>]*content)=["']?(BHD|BD|د\.?ب\.?)/i) || text.match(/\b(BHD|BD)\b|د\.?ب\.?/i);
+        if (amount && currencyMatch) found = { name: check.name, price: amount, currency: 'BHD', availability: '' };
+      }
       if (found) {
         check.detail_price = found.price;
         check.detail_currency = found.currency;
@@ -127,7 +141,7 @@ for (let i = 0; i < candidates.length; i++) {
         check.detail_name = found.name;
         check.availability = found.availability;
       } else {
-        check.verification = 'no_structured_BHD_offer';
+        check.verification = 'no_machine_readable_BHD_price';
       }
     } catch (e) {
       check.verification = 'detail_fetch_failed';
