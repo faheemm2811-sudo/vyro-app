@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const input = process.argv[2];
+const maxPages = Math.min(Math.max(Number(process.argv[3] || 20), 1), 50);
+const apiKey = process.env.FIRECRAWL_API_KEY;
+if (!input) throw new Error('Usage: node scanner.mjs https://example.com [maxPages]');
+if (!apiKey) throw new Error('Missing FIRECRAWL_API_KEY');
+const start = new URL(input);
+if (!['http:', 'https:'].includes(start.protocol)) throw new Error('Only http(s) URLs are supported');
+
+const headers = { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' };
+async function api(endpoint, body) {
+  const res = await fetch(`https://api.firecrawl.dev/v2/${endpoint}`, { method: 'POST', headers, body: JSON.stringify(body) });
+  const raw = await res.text();
+  let data; try { data = JSON.parse(raw); } catch { data = { raw }; }
+  if (!res.ok) throw new Error(`${endpoint} HTTP ${res.status}: ${JSON.stringify(data).slice(0, 400)}`);
+  return data;
+}
+function flatten(node, out = []) {
+  if (Array.isArray(node)) node.forEach(x => flatten(x, out));
+  else if (node && typeof node === 'object') {
+    const types = Array.isArray(node['@type']) ? node['@type'] : [node['@type']];
+    if (types.some(t => ['Product', 'IndividualProduct', 'ProductGroup'].includes(t))) out.push(node);
+    for (const [k, v] of Object.entries(node)) if (k !== '@context' && v && typeof v === 'object') flatten(v, out);
+  }
+  return out;
+}
+const first = v => Array.isArray(v) ? v[0] : v;
+const clean = v => v == null ? '' : typeof v === 'object' ? (v.name || v['@id'] || '') : String(v).replace(/\\s+/g, ' ').trim();
+function extract(html, markdown, pageUrl) {
+  const rows = [];
+  const scripts = [...String(html || '').matchAll(/<script[^>]*type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi)];
+  for (const m of scripts) {
+    try {
+      for (const p of flatten(JSON.parse(m[1].trim()))) {
+        const offer = first(p.offers) || {};
+        rows.push({
+          name: clean(p.name), brand: clean(p.brand), sku: clean(p.sku),
+          gtin: clean(p.gtin13 || p.gtin || p.gtin8 || p.gtin14),
+          size: clean(p.size || p.weight || p.netWeight),
+          price: clean(offer.price ?? offer.lowPrice), currency: clean(offer.priceCurrency),
+          availability: clean(offer.availability), url: clean(p.url) || pageUrl,
+          source_page: pageUrl, extraction: 'schema.org'
+        });
+      }
+    } catch {}
+  }
+  if (!rows.length) {
+    const text = String(markdown || '');
+    const price = text.match(/(?:BHD|BD|USD|EUR|GBP|SAR|AED|ر\\.ب|د\\.ب)\\s?\\d+(?:[.,]\\d{1,3})?|\\d+(?:[.,]\\d{1,3})?\\s?(?:BHD|BD|USD|EUR|GBP|SAR|AED)/i);
+    const title = text.split('\\n').map(x => x.trim()).find(x => /^#{1,3}\\s+/.test(x));
+    if (title || price) rows.push({ name: title ? title.replace(/^#{1,3}\\s+/, '') : '', brand: '', sku: '', gtin: '', size: '', price: price?.[0] || '', currency: '', availability: '', url: pageUrl, source_page: pageUrl, extraction: 'text-fallback-needs-review' });
+  }
+  return rows;
+}
+
+console.log(`Mapping ${start.origin} (limit ${maxPages})...`);
+const mapped = await api('map', { url: start.href, limit: maxPages, includeSubdomains: false });
+const links = (mapped.links || []).map(x => typeof x === 'string' ? x : x.url).filter(x => {
+  try { const u = new URL(x, start); return u.origin === start.origin && ['http:', 'https:'].includes(u.protocol); } catch { return false; }
+}).slice(0, maxPages);
+if (!links.length) links.push(start.href);
+const all = [];
+for (let i = 0; i < links.length; i++) {
+  try {
+    const result = await api('scrape', { url: links[i], formats: ['markdown', 'html'], onlyMainContent: false });
+    const d = result.data || result;
+    all.push(...extract(d.html || '', d.markdown || '', links[i]));
+    console.log(`[${i + 1}/${links.length}] extracted rows so far: ${all.length}`);
+  } catch (e) { console.error(`Skipped ${links[i]}: ${e.message}`); }
+}
+const unique = new Map();
+for (const r of all) {
+  const key = [r.url, r.name, r.price, r.currency].join('|');
+  if (!unique.has(key)) unique.set(key, r);
+}
+const rows = [...unique.values()];
+const cols = ['name','brand','sku','gtin','size','price','currency','availability','url','source_page','extraction'];
+const csv = [cols.join(','), ...rows.map(r => cols.map(c => '"' + String(r[c] ?? '').replace(/"/g, '""') + '"').join(','))].join('\\n');
+await fs.mkdir('output', { recursive: true });
+await fs.writeFile('output/products.csv', csv, 'utf8');
+await fs.writeFile('output/products.json', JSON.stringify({ scanned_at: new Date().toISOString(), start_url: start.href, pages_scanned: links.length, products_found: rows.length, products: rows }, null, 2));
+console.log(`Completed: ${rows.length} product rows from ${links.length} pages.`);
