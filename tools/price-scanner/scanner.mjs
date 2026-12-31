@@ -10,12 +10,12 @@ if (!apiKey) throw new Error('Missing FIRECRAWL_API_KEY');
 const start = new URL(input);
 if (!['http:', 'https:'].includes(start.protocol)) throw new Error('Only http(s) URLs are supported');
 
-const headers = { Authorization: \`Bearer \${apiKey}\`, 'Content-Type': 'application/json' };
+const headers = { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' };
 async function api(endpoint, body) {
-  const res = await fetch(\`https://api.firecrawl.dev/v2/\${endpoint}\`, { method: 'POST', headers, body: JSON.stringify(body) });
+  const res = await fetch(`https://api.firecrawl.dev/v2/${endpoint}`, { method: 'POST', headers, body: JSON.stringify(body) });
   const raw = await res.text();
   let data; try { data = JSON.parse(raw); } catch { data = { raw }; }
-  if (!res.ok) throw new Error(\`\${endpoint} HTTP \${res.status}: \${JSON.stringify(data).slice(0, 400)}\`);
+  if (!res.ok) throw new Error(`${endpoint} HTTP ${res.status}: ${JSON.stringify(data).slice(0, 400)}`);
   return data;
 }
 function flatten(node, out = []) {
@@ -56,7 +56,7 @@ function extract(html, markdown, pageUrl) {
   return rows;
 }
 
-console.log(\`Mapping \${start.origin} (limit \${maxPages})...\`);
+console.log(`Mapping ${start.origin} (limit ${maxPages})...`);
 const mapped = await api('map', { url: start.href, limit: maxPages, includeSubdomains: false });
 const links = (mapped.links || []).map(x => typeof x === 'string' ? x : x.url).filter(x => {
   try { const u = new URL(x, start); return u.origin === start.origin && ['http:', 'https:'].includes(u.protocol); } catch { return false; }
@@ -68,8 +68,8 @@ for (let i = 0; i < links.length; i++) {
     const result = await api('scrape', { url: links[i], formats: ['markdown', 'html'], onlyMainContent: false });
     const d = result.data || result;
     all.push(...extract(d.html || '', d.markdown || '', links[i]));
-    console.log(\`[\${i + 1}/\${links.length}] extracted rows so far: \${all.length}\`);
-  } catch (e) { console.error(\`Skipped \${links[i]}: \${e.message}\`); }
+    console.log(`[${i + 1}/${links.length}] extracted rows so far: ${all.length}`);
+  } catch (e) { console.error(`Skipped ${links[i]}: ${e.message}`); }
 }
 const unique = new Map();
 for (const r of all) {
@@ -82,4 +82,4 @@ const csv = [cols.join(','), ...rows.map(r => cols.map(c => '"' + String(r[c] ??
 await fs.mkdir('output', { recursive: true });
 await fs.writeFile('output/products.csv', csv, 'utf8');
 await fs.writeFile('output/products.json', JSON.stringify({ scanned_at: new Date().toISOString(), start_url: start.href, pages_scanned: links.length, products_found: rows.length, products: rows }, null, 2));
-console.log(\`Completed: \${rows.length} product rows from \${links.length} pages.\`);
+console.log(`Completed: ${rows.length} product rows from ${links.length} pages.`);
