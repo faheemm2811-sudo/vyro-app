@@ -1,0 +1,16 @@
+{
+  "name": "vyro-price-hunter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "VYRO approved-source price collection engine",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright": "^1.58.0"
+  },
+  "scripts": {
+    "price-hunter": "node scripts/vyro-price-hunter.mjs"
+  }
+}
